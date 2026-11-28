@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日本語ノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --paper:#EEF0EB; --surface:#E2E7E1; --surface2:#D3DBD4; --ink:#1F2A44; --ink2:#566079;
+  --sage:#6E9482; --good:#3F7A5C; --bad:#B5475F; --hero:#1F2A44; --hero-ink:#EEF0EB; --line:#C3CCC5;
+  --serif:'Shippori Mincho','Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif;
+  --sans:'Zen Maru Gothic','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#121827; --surface:#1B2336; --surface2:#27314A; --ink:#E7EAF1; --ink2:#9BA5BD;
+    --sage:#8DB3A0; --good:#7CC6A0; --bad:#E58AA0; --hero:#2A3552; --hero-ink:#F1F3F8; --line:#2C3650;
+  }
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px 110px}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:20px 0 14px}
+.mark{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:.04em}
+.count{color:var(--ink2);font-size:14px}
+h2{font-family:var(--serif);font-size:24px;font-weight:700;margin:26px 0 10px;line-height:1.35}
+h3{font-size:17px;font-weight:700;margin:18px 0 6px}
+p.sub{color:var(--ink2);font-size:14.5px}
+.jp{font-family:var(--serif)}
+
+/* hero — the one loud thing */
+.hero{background:var(--hero);color:var(--hero-ink);border-radius:30px 30px 30px 6px;padding:26px 22px 22px;margin-top:4px}
+.hero .lab{font-size:13px;opacity:.7;margin-bottom:10px}
+.hero .big{font-family:var(--serif);font-size:clamp(28px,7.6vw,40px);line-height:1.4;font-weight:700}
+.hero .rd{font-family:var(--serif);opacity:.8;margin-top:6px;font-size:15px}
+.hero .zh{margin-top:10px;font-size:15.5px}
+.ghost{margin-top:16px;padding:8px 16px;border-radius:999px;border:1.5px solid currentColor;font-size:14px}
+
+/* mode comparison */
+.modes{display:grid;gap:8px;margin-top:8px}
+.mode{display:grid;grid-template-columns:1.25fr 1fr;gap:2px 12px;text-align:left;padding:14px 16px;border-radius:14px;background:var(--surface);border:2px solid transparent}
+.mode .n{font-family:var(--serif);font-size:20px;font-weight:700;grid-row:span 2;align-self:center}
+.mode .n small{display:block;font-family:var(--sans);font-size:13px;font-weight:400;color:var(--ink2)}
+.mode .t{font-weight:700;font-size:15px}
+.mode .c{font-size:13px;color:var(--ink2)}
+.mode[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.mode[aria-pressed=true] small,.mode[aria-pressed=true] .c{color:inherit;opacity:.8}
+.btn{display:block;width:100%;padding:15px;border-radius:14px;background:var(--ink);color:var(--paper);font-weight:700;font-size:17px;margin-top:14px;text-align:center}
+.btn.alt{background:var(--surface);color:var(--ink)}
+.btn.sm{width:auto;display:inline-block;padding:9px 16px;font-size:14.5px;margin-top:8px;border-radius:999px}
+.note{background:var(--surface);border-radius:6px 18px 18px 18px;padding:14px 16px;margin-top:14px;font-size:14.5px}
+
+/* session */
+.bar{height:5px;background:var(--surface);border-radius:3px;overflow:hidden;margin:6px 0 20px}
+.bar i{display:block;height:100%;background:var(--sage)}
+.top{display:flex;justify-content:space-between;color:var(--ink2);font-size:14px}
+.q{font-family:var(--serif);text-align:center;font-weight:700}
+.q.kana{font-size:104px;line-height:1.15;margin:10px 0 18px}
+.q.ro{font-size:64px;line-height:1.3;margin:22px 0 22px;font-family:var(--sans)}
+.q.ph{font-size:clamp(26px,7vw,36px);line-height:1.45;margin:16px 0 6px}
+.tag{text-align:center;color:var(--ink2);font-size:13.5px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.one{grid-template-columns:1fr}
+.opt{min-height:58px;padding:10px;border-radius:14px;background:var(--surface);font-size:20px;font-weight:500}
+.opts.one .opt{text-align:left;padding:12px 16px;font-size:17px}
+.opt.kanaopt{font-family:var(--serif);font-size:30px}
+.opt.good{background:var(--good);color:#fff}
+.opt.bad{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.fb{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--surface);font-size:15px}
+.rev{text-align:center;margin-top:10px}
+.rev .rd{font-family:var(--serif);font-size:18px}
+.rev .ro{color:var(--ink2);margin-top:2px}
+.rev .zh{font-size:20px;margin-top:10px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+
+/* kana grid */
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.seg button{padding:7px 14px;border-radius:999px;background:var(--surface);font-size:14.5px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cell{aspect-ratio:1/1.02;border-radius:5px 12px 12px 12px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.cell b{font-family:var(--serif);font-size:28px;font-weight:700}
+.cell span{font-size:11.5px;color:var(--ink2);margin-top:3px;min-height:13px}
+.cell.e{background:none;pointer-events:none}
+.c0{background:color-mix(in srgb,var(--bad) 28%,var(--surface))}
+.c1{background:color-mix(in srgb,var(--sage) 35%,var(--surface))}
+.c2{background:color-mix(in srgb,var(--sage) 75%,var(--surface))}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:10px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--surface)}
+
+/* lists */
+details{background:var(--surface);border-radius:14px;margin-bottom:8px}
+summary{list-style:none;padding:13px 16px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary .l{font-family:var(--serif);font-size:18px;font-weight:700}
+summary .r{color:var(--ink2);font-size:13.5px;text-align:right}
+.inner{padding:0 16px 14px;font-size:15px}
+.inner .rd{font-family:var(--serif)}
+.ex{margin:8px 0;padding-left:12px;border-left:3px solid var(--sage)}
+.ex .j{font-family:var(--serif);font-size:17px}
+.ex .z{color:var(--ink2);font-size:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--surface2);margin-right:8px}
+.dot.d0{background:var(--bad)}.dot.d1{background:color-mix(in srgb,var(--sage) 55%,var(--surface))}.dot.d2{background:var(--sage)}
+
+/* progress */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--surface);border-radius:14px;padding:12px;text-align:center}
+.stat b{font-family:var(--serif);font-size:28px;display:block;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--ink2)}
+.meter{margin:12px 0}
+.meter .h{display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:4px}
+.meter .b{height:10px;background:var(--surface);border-radius:5px;overflow:hidden}
+.meter .b i{display:block;height:100%;background:var(--sage)}
+.days{display:flex;gap:5px;margin-top:6px}
+.days i{width:100%;aspect-ratio:1;border-radius:4px;background:var(--surface)}
+.days i.on{background:var(--sage)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--ink2);font-size:13px}
+
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:2px;z-index:5}
+nav button{flex:1;max-width:110px;padding:9px 0;border-radius:12px;font-size:14.5px;color:var(--ink2)}
+nav button[aria-current=page]{background:var(--ink);color:var(--paper);font-weight:700}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:999px;font-size:14px;z-index:9}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="mark">日本語ノート</span><span class="count" id="cnt"></span></header>
+  <main id="view"></main>
+</div>
+<nav id="nav" aria-label="主選單"></nav>
+
+<script>
+/* ---------- storage (localStorage, falls back to memory if blocked) ---------- */
+const mem = {};
+const st = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return (k in mem) ? mem[k] : d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ mem[k] = v; } }
+};
+let S = st.get('nihongo.v1', null) || { srs:{}, days:[], g:{}, mode:'futsuu', roma:true };
+const save = () => st.set('nihongo.v1', S);
+const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset()*60000) / 86400000);
+const INT = [0,1,3,7,14,30];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+/* ---------- data: kana ---------- */
+const ROMA='a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n'.split(' ');
+const HIRA=Array.from('あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん');
+const KATA=Array.from('アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン');
+const ROMA2='ga gi gu ge go za ji zu ze zo da de do ba bi bu be bo pa pi pu pe po'.split(' ');
+const HIRA2=Array.from('がぎぐげござじずぜぞだでどばびぶべぼぱぴぷぺぽ');
+const KATA2=Array.from('ガギグゲゴザジズゼゾダデドバビブベボパピプペポ');
+const KANA=[];
+[[HIRA,ROMA,'h','basic'],[KATA,ROMA,'k','basic'],[HIRA2,ROMA2,'h','dk'],[KATA2,ROMA2,'k','dk']]
+  .forEach(([cs,rs,sc,gp]) => cs.forEach((ch,i) => KANA.push({id:`k:${sc}:${rs[i]}`, ch, ro:rs[i], sc, gp})));
+const KBY = {}; KANA.forEach(k => KBY[k.id] = k);
+const ROWS_BASIC=[['a','i','u','e','o'],['ka','ki','ku','ke','ko'],['sa','shi','su','se','so'],['ta','chi','tsu','te','to'],['na','ni','nu','ne','no'],['ha','hi','fu','he','ho'],['ma','mi','mu','me','mo'],['ya',0,'yu',0,'yo'],['ra','ri','ru','re','ro'],['wa',0,0,0,'wo'],['n',0,0,0,0]];
+const ROWS_DK=[['ga','gi','gu','ge','go'],['za','ji','zu','ze','zo'],['da',0,0,'de','do'],['ba','bi','bu','be','bo'],['pa','pi','pu','pe','po']];
+
+/* ---------- data: travel phrases ---------- */
+const PH_RAW = [
+['基本','こんにちは','','konnichiwa','你好（白天用）'],
+['基本','ありがとうございます','','arigatou gozaimasu','謝謝'],
+['基本','すみません','','sumimasen','不好意思／對不起／請問一下'],
+['基本','お願いします','おねがいします','onegai shimasu','麻煩你了／拜託'],
+['基本','わかりません','','wakarimasen','我不懂'],
+['基本','もう一度お願いします','もういちど おねがいします','mou ichido onegai shimasu','可以請你再說一次嗎'],
+['基本','英語は話せますか','えいごは はなせますか','eigo wa hanasemasu ka','你會說英文嗎？'],
+['交通','駅はどこですか','えきは どこですか','eki wa doko desu ka','車站在哪裡？'],
+['交通','この電車は新宿に行きますか','このでんしゃは しんじゅくに いきますか','kono densha wa Shinjuku ni ikimasu ka','這班電車有到新宿嗎？'],
+['交通','切符はどこで買えますか','きっぷは どこで かえますか','kippu wa doko de kaemasu ka','哪裡可以買車票？'],
+['交通','ここで降ります','ここで おります','koko de orimasu','我在這裡下車'],
+['交通','空港までお願いします','くうこうまで おねがいします','kuukou made onegai shimasu','請載我到機場'],
+['餐廳','二人です','ふたりです','futari desu','兩位'],
+['餐廳','メニューをください','','menyuu o kudasai','請給我菜單'],
+['餐廳','これをください','','kore o kudasai','請給我這個'],
+['餐廳','お水をください','おみずを ください','omizu o kudasai','請給我水'],
+['餐廳','おすすめは何ですか','おすすめは なんですか','osusume wa nan desu ka','有推薦什麼嗎？'],
+['餐廳','お会計をお願いします','おかいけいを おねがいします','okaikei o onegai shimasu','請結帳'],
+['餐廳','ごちそうさまでした','','gochisousama deshita','吃飽了、謝謝招待（用餐後說）'],
+['購物','いくらですか','','ikura desu ka','多少錢？'],
+['購物','試着してもいいですか','しちゃくしても いいですか','shichaku shite mo ii desu ka','可以試穿嗎？'],
+['購物','もう少し安いものはありますか','もうすこし やすいものは ありますか','mou sukoshi yasui mono wa arimasu ka','有再便宜一點的嗎？'],
+['購物','免税できますか','めんぜい できますか','menzei dekimasu ka','可以免稅嗎？'],
+['購物','カードは使えますか','カードは つかえますか','kaado wa tsukaemasu ka','可以刷卡嗎？'],
+['購物','袋をください','ふくろを ください','fukuro o kudasai','請給我袋子'],
+['住宿','チェックインをお願いします','チェックインを おねがいします','chekku in o onegai shimasu','我要辦理入住'],
+['住宿','荷物を預かってもらえますか','にもつを あずかって もらえますか','nimotsu o azukatte moraemasu ka','可以幫我寄放行李嗎？'],
+['住宿','Wi-Fiのパスワードは何ですか','ワイファイの パスワードは なんですか','waifai no pasuwaado wa nan desu ka','Wi-Fi 密碼是什麼？'],
+['住宿','朝ごはんは何時からですか','あさごはんは なんじからですか','asagohan wa nanji kara desu ka','早餐幾點開始？'],
+['求助','トイレはどこですか','','toire wa doko desu ka','廁所在哪裡？'],
+['求助','助けてください','たすけてください','tasukete kudasai','請幫幫我'],
+['求助','道に迷いました','みちに まよいました','michi ni mayoimashita','我迷路了'],
+['求助','財布をなくしました','さいふを なくしました','saifu o nakushimashita','我的錢包不見了'],
+['求助','病院はどこですか','びょういんは どこですか','byouin wa doko desu ka','醫院在哪裡？']
+];
+const PH = PH_RAW.map((r,i) => ({id:'p:'+(i+1), s:r[0], jp:r[1], rd:r[2], ro:r[3], zh:r[4]}));
+const PBY = {}; PH.forEach(p => PBY[p.id] = p);
+const SCENES = ['基本','交通','餐廳','購物','住宿','求助'];
+
+/* ---------- data: grammar ---------- */
+const GR = [
+{t:'AはBです', note:'「A は B です」＝ A 是 B。這裡的「は」念 wa。否定用「ではありません」。',
+ ex:[['これは水です。','這是水。'],['私は台湾人です。','我是台灣人。'],['これはペンではありません。','這不是筆。']],
+ qs:[{q:'私は台湾人＿＿。（我是台灣人）',c:['です','ます','あります'],a:0,e:'名詞結尾用「です」；「ます」接在動詞後面。'},
+     {q:'「これはペンではありません」是什麼意思？',c:['這是筆','這不是筆','這裡有筆'],a:1,e:'「ではありません」＝「不是」。'}]},
+{t:'これ・それ・あれ', note:'これ＝靠近我的這個；それ＝靠近對方的那個；あれ＝離雙方都遠的那個。買東西指東西時最常用。',
+ ex:[['これはいくらですか。','這個多少錢？'],['それをください。','請給我那個（靠近對方的）。'],['あれは何ですか。','那個（遠處的）是什麼？']],
+ qs:[{q:'指著自己手上的東西問價錢：＿＿はいくらですか。',c:['これ','それ','あれ'],a:0,e:'靠近自己 → これ。'},
+     {q:'指著對面店員手上的東西：＿＿をください。',c:['これ','それ','あれ'],a:1,e:'靠近對方 → それ。'}]},
+{t:'〜はどこですか', note:'問地點的萬用句型。把想找的東西放前面就好。',
+ ex:[['トイレはどこですか。','廁所在哪裡？'],['駅はどこですか。','車站在哪裡？'],['出口はどこですか。','出口在哪裡？']],
+ qs:[{q:'「廁所在哪裡？」',c:['トイレはどこですか','トイレはいくらですか','トイレは何時ですか'],a:0,e:'どこ＝哪裡；いくら＝多少錢；何時＝幾點。'},
+     {q:'駅＿＿どこですか。',c:['は','を','に'],a:0,e:'主題用「は」（念 wa）。'}]},
+{t:'〜をください', note:'點餐、買東西最好用。「これをください」＝請給我這個。想更客氣可以說「〜をお願いします」。',
+ ex:[['コーヒーをください。','請給我咖啡。'],['お会計をお願いします。','請結帳。'],['袋をください。','請給我袋子。']],
+ qs:[{q:'コーヒー＿＿ください。',c:['を','が','で'],a:0,e:'「を」標示「要的東西」。口語常省略，但先學完整版。'},
+     {q:'結帳時：お会計を＿＿。',c:['お願いします','ありません','行きます'],a:0,e:'「お願いします」＝麻煩你了，請求時通用。'}]},
+{t:'〜ます・〜ません', note:'動詞的禮貌形。ます＝肯定，ません＝否定，ました＝過去。例：行きます／行きません／行きました。',
+ ex:[['行きます。','我去。'],['行きません。','我不去。'],['食べました。','我吃了。']],
+ qs:[{q:'「行きます」的否定是？',c:['行きません','行きました','行きますか'],a:0,e:'ます → ません。'},
+     {q:'問現在有沒有到：この電車は新宿に＿＿か。（現在式、肯定）',c:['行きます','行きました','行きません'],a:0,e:'禮貌形現在式 ＋ か ＝ 疑問句。'}]},
+{t:'〜てもいいですか', note:'「〜てもいいですか」＝可以…嗎（徵求許可）。「〜えますか」類的可能形＝能不能…。',
+ ex:[['写真を撮ってもいいですか。','可以拍照嗎？'],['試着してもいいですか。','可以試穿嗎？'],['カードは使えますか。','可以刷卡嗎？']],
+ qs:[{q:'「可以拍照嗎？」',c:['写真を撮ってもいいですか','写真を撮りますか','写真を撮りません'],a:0,e:'〜てもいいですか＝徵求許可。'},
+     {q:'「可以刷卡嗎？」',c:['カードは使えますか','カードは使いますか','カードは使いません'],a:0,e:'使えます＝可以使用（可能形）。'}]}
+];
+const GQ = []; GR.forEach((l,li) => l.qs.forEach((q,qi) => GQ.push({id:`g:${li}-${qi}`, li, qi})));
+const GBY = {}; GQ.forEach(g => GBY[g.id] = g);
+
+/* ---------- modes ---------- */
+const MODES = [
+ {key:'chotto', jp:'ちょっとだけ', zh:'低能量', min:'約 5 分', k:3, p:2, g:0},
+ {key:'futsuu', jp:'ふつう', zh:'一般', min:'約 12 分', k:6, p:5, g:2},
+ {key:'gatsuri', jp:'がっつり', zh:'有精神', min:'約 25 分', k:10, p:8, g:4}
+];
+
+/* ---------- SRS ---------- */
+const boxOf = id => S.srs[id] ? S.srs[id].box : -1;
+function review(id, ok){
+  const t = today(), r = S.srs[id];
+  if(!r){ const b = ok ? 2 : 0; S.srs[id] = {box:b, due:t+INT[b], seen:1}; }
+  else { r.box = ok ? Math.min(5, r.box+1) : 0; r.due = t + INT[r.box]; r.seen++; }
+  save();
+}
+function pickSet(list, n){
+  const t = today();
+  const seen = list.filter(x => S.srs[x.id]);
+  const due = seen.filter(x => S.srs[x.id].due <= t).sort((a,b) => S.srs[a.id].due - S.srs[b.id].due || S.srs[a.id].box - S.srs[b.id].box);
+  let out = due.slice(0, n);
+  if(out.length < n){ out = out.concat(list.filter(x => !S.srs[x.id]).slice(0, n - out.length)); }
+  if(out.length < n){ out = out.concat(seen.filter(x => S.srs[x.id].due > t).sort((a,b) => S.srs[a.id].due - S.srs[b.id].due).slice(0, n - out.length)); }
+  return out;
+}
+const gScore = id => { const g = S.g[id]; return g ? g.ok - g.ng : 0; };
+const pickG = (n, pool) => shuf(pool || GQ).sort((a,b) => gScore(a.id) - gScore(b.id)).slice(0, n);
+
+/* ---------- speech ---------- */
+function say(t){ try{ if(!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang='ja-JP'; u.rate=.85; speechSynthesis.speak(u); }catch(e){} }
+function toast(m){ const d = document.createElement('div'); d.className='toast'; d.textContent=m; document.body.appendChild(d); setTimeout(() => d.remove(), 1700); }
+
+/* ---------- state ---------- */
+let view = 'home', kanaTab = 'h', sess = null;
+const NAV = [['home','今日'],['kana','假名'],['phrase','句子'],['gram','文法'],['prog','進度']];
+
+function startSession(queue, title){ sess = {queue, i:0, title, ok:0, total:0, wrong:[]}; view = 'run'; draw(); window.scrollTo(0,0); }
+function buildMode(m){
+  const q = [
+    ...pickSet(KANA, m.k).map(x => ({t:'k', id:x.id})),
+    ...pickSet(PH, m.p).map(x => ({t:'p', id:x.id})),
+    ...pickG(m.g).map(x => ({t:'g', id:x.id}))
+  ];
+  return shuf(q);
+}
+function record(it, ok){
+  if(!it.again){ sess.total++; if(ok) sess.ok++; else sess.wrong.push(it); }
+  if(it.t === 'g'){ const g = S.g[it.id] || (S.g[it.id] = {ok:0, ng:0}); ok ? g.ok++ : g.ng++; save(); }
+  else review(it.id, ok);
+  if(!ok && !it.again) sess.queue.push({t:it.t, id:it.id, again:true});
+}
+function finish(){
+  if(sess.total > 0 && !S.days.includes(today())){ S.days.push(today()); save(); }
+  view = 'done'; draw(); window.scrollTo(0,0);
+}
+
+/* ---------- actions ---------- */
+const A = {
+  go(v){ view = v; draw(); window.scrollTo(0,0); },
+  mode(k){ S.mode = k; save(); draw(); },
+  start(){ startSession(buildMode(MODES.find(m => m.key === S.mode)), 'mode'); },
+  again(){ A.start(); },
+  startKana(sc, gp){ const l = KANA.filter(k => k.sc === sc && k.gp === gp); startSession(pickSet(l, 10).map(x => ({t:'k', id:x.id})), 'kana'); },
+  startScene(s){ const l = PH.filter(p => p.s === s); startSession(shuf(l).slice(0, 8).map(x => ({t:'p', id:x.id})), 'scene'); },
+  startLesson(i){ startSession(shuf(GQ.filter(g => g.li === i)).map(x => ({t:'g', id:x.id})), 'lesson'); },
+  ans(i){
+    const it = sess.queue[sess.i]; if(it.done !== undefined) return;
+    it.done = i;
+    let ok;
+    if(it.t === 'k'){ ok = it.opts[i].id === it.id; say(KBY[it.id].ch); }
+    else { ok = it.opts[i] === GR[GBY[it.id].li].qs[GBY[it.id].qi].a; }
+    record(it, ok); draw();
+  },
+  flip(){ const it = sess.queue[sess.i]; it.flipped = true; draw(); const p = PBY[it.id]; say(p.rd || p.jp); },
+  rate(ok){ const it = sess.queue[sess.i]; record(it, ok); A.next(); },
+  next(){ sess.i++; draw(); window.scrollTo(0,0); },
+  quit(){ sess.total > 0 ? finish() : A.go('home'); },
+  sayP(id){ const p = PBY[id]; say(p.rd || p.jp); },
+  sayK(id){ say(KBY[id].ch); },
+  tab(t){ kanaTab = t; draw(); },
+  roma(){ S.roma = !S.roma; save(); draw(); },
+  exportCode(){
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+    if(navigator.clipboard) navigator.clipboard.writeText(code).then(() => toast('進度碼已複製'), () => prompt('複製這串進度碼：', code));
+    else prompt('複製這串進度碼：', code);
+  },
+  importCode(){
+    const c = prompt('貼上進度碼：'); if(!c) return;
+    try{ S = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); save(); toast('已匯入'); draw(); }catch(e){ toast('進度碼無法讀取'); }
+  },
+  reset(){ if(confirm('確定要清除所有進度？這無法復原。')){ S = {srs:{}, days:[], g:{}, mode:'futsuu', roma:true}; save(); view='home'; draw(); } }
+};
+window.A = A;
+
+/* ---------- views ---------- */
+function vHome(){
+  const t = today();
+  const p = PH[t % PH.length];
+  const due = Object.values(S.srs).filter(r => r.due <= t).length;
+  let msg = '';
+  if(!S.days.length) msg = '第一次使用：先選「ちょっとだけ」。答對的假名會直接跳到較後面的複習階段，這樣能很快測出你還記得多少。';
+  else {
+    const gap = t - Math.max(...S.days);
+    if(gap === 0) msg = '今天已經練過了。可以再來一輪，也可以直接休息。';
+    else if(gap >= 3) msg = `距離上次已 ${gap} 天。忘記是正常的，需要複習的卡片會自動排到前面。`;
+  }
+  return `
+  <section class="hero">
+    <p class="lab">今日のひとこと</p>
+    <p class="big" lang="ja">${esc(p.jp)}</p>
+    ${p.rd ? `<p class="rd" lang="ja">${esc(p.rd)}</p>` : ''}
+    <p class="zh">${esc(p.zh)}</p>
+    <button class="ghost" onclick="A.sayP('${p.id}')">聽發音</button>
+  </section>
+  <h2>今天的狀態</h2>
+  <p class="sub">不固定時間，看心情選。三種都算「今天有學」。</p>
+  <div class="modes">
+    ${MODES.map(m => `
+      <button class="mode" aria-pressed="${S.mode === m.key}" onclick="A.mode('${m.key}')">
+        <span class="n jp" lang="ja">${m.jp}<small>${m.zh}</small></span>
+        <span class="t">${m.min}</span>
+        <span class="c">假名 ${m.k}　句子 ${m.p}　文法 ${m.g}</span>
+      </button>`).join('')}
+  </div>
+  <button class="btn" onclick="A.start()">開始今天的練習</button>
+  ${msg ? `<div class="note">${msg}</div>` : ''}
+  <div class="note">到期待複習的卡片：<b>${due}</b> 張。每題答錯會在本輪再出現一次，之後依間隔 1、3、7、14、30 天回來。</div>`;
+}
+
+function kanaCell(sc, gp, ro){
+  if(!ro) return '<div class="cell e"></div>';
+  const k = KANA.find(x => x.sc === sc && x.gp === gp && x.ro === ro);
+  const b = boxOf(k.id);
+  const c = b < 0 ? '' : b === 0 ? 'c0' : b < 3 ? 'c1' : 'c2';
+  return `<button class="cell ${c}" onclick="A.sayK('${k.id}')" aria-label="${k.ro}"><b lang="ja">${k.ch}</b><span>${S.roma ? k.ro : ''}</span></button>`;
+}
+function vKana(){
+  const map = {h:['h','basic','平假名'], k:['k','basic','片假名'], hd:['h','dk','平假名 濁音'], kd:['k','dk','片假名 濁音']};
+  const [sc, gp, name] = map[kanaTab];
+  const rows = gp === 'basic' ? ROWS_BASIC : ROWS_DK;
+  return `
+  <h2>假名</h2>
+  <p class="sub">點格子聽發音。顏色是你目前的熟悉度，練習後會自動更新。</p>
+  <div class="seg" role="group">${Object.entries(map).map(([k,v]) => `<button aria-pressed="${kanaTab === k}" onclick="A.tab('${k}')">${v[2]}</button>`).join('')}</div>
+  <div class="legend"><span><i></i>未學</span><span><i style="background:color-mix(in srgb,var(--bad) 28%,var(--surface))"></i>不熟</span><span><i style="background:color-mix(in srgb,var(--sage) 35%,var(--surface))"></i>學習中</span><span><i style="background:color-mix(in srgb,var(--sage) 75%,var(--surface))"></i>穩了</span></div>
+  <div class="grid">${rows.map(r => r.map(ro => kanaCell(sc, gp, ro)).join('')).join('')}</div>
+  <div class="two">
+    <button class="btn alt" style="margin:0" onclick="A.roma()">${S.roma ? '隱藏羅馬拼音' : '顯示羅馬拼音'}</button>
+    <button class="btn" style="margin:0" onclick="A.startKana('${sc}','${gp}')">練 ${name} 10 題</button>
+  </div>`;
+}
+
+function vPhrase(){
+  return `<h2>旅遊句子</h2><p class="sub">${PH.length} 句，依場景分類。點開看讀音與意思。</p>` +
+  SCENES.map(s => {
+    const l = PH.filter(p => p.s === s);
+    return `<h3>${s}</h3>` + l.map(p => {
+      const b = boxOf(p.id), d = b < 0 ? '' : b === 0 ? 'd0' : b < 3 ? 'd1' : 'd2';
+      return `<details><summary><span><span class="dot ${d}"></span><span class="l" lang="ja">${esc(p.jp)}</span></span></summary>
+        <div class="inner">${p.rd ? `<div class="rd" lang="ja">${esc(p.rd)}</div>` : ''}<div class="sub">${esc(p.ro)}</div><div style="margin-top:6px"><b>${esc(p.zh)}</b></div>
+        <button class="btn alt sm" onclick="A.sayP('${p.id}')">聽發音</button></div></details>`;
+    }).join('') + `<button class="btn alt sm" onclick="A.startScene('${s}')">練習「${s}」</button>`;
+  }).join('');
+}
+
+function vGram(){
+  return `<h2>文法</h2><p class="sub">只收旅遊用得到的 6 個句型，每個都能直接拿去用。</p>` + GR.map((l,i) => `
+    <details><summary><span class="l" lang="ja">${esc(l.t)}</span></summary><div class="inner">
+      <p>${esc(l.note)}</p>
+      ${l.ex.map(e => `<div class="ex"><div class="j" lang="ja">${esc(e[0])}</div><div class="z">${esc(e[1])}</div></div>`).join('')}
+      <button class="btn sm" onclick="A.startLesson(${i})">練這一課</button>
+    </div></details>`).join('');
+}
+
+function meter(label, n, tot){
+  return `<div class="meter"><div class="h"><span>${label}</span><span>${n} / ${tot}</span></div><div class="b"><i style="width:${tot ? Math.round(n/tot*100) : 0}%"></i></div></div>`;
+}
+function vProg(){
+  const t = today(), c = (l, b) => l.filter(x => boxOf(x.id) >= b).length;
+  const gl = Object.values(S.g), gok = gl.reduce((a,g) => a+g.ok, 0), gng = gl.reduce((a,g) => a+g.ng, 0);
+  const acc = gok + gng ? Math.round(gok/(gok+gng)*100) + '%' : '—';
+  const sel = (sc, gp) => KANA.filter(k => k.sc === sc && k.gp === gp);
+  const dots = Array.from({length:14}, (_, i) => `<i class="${S.days.includes(t - 13 + i) ? 'on' : ''}"></i>`).join('');
+  const seenAll = Object.keys(S.srs).length;
+  return `
+  <h2>進度</h2>
+  <div class="stats">
+    <div class="stat"><b>${S.days.length}</b><span>學習天數</span></div>
+    <div class="stat"><b>${seenAll}</b><span>見過的卡片</span></div>
+    <div class="stat"><b>${acc}</b><span>文法正確率</span></div>
+  </div>
+  <h3>最近 14 天</h3><div class="days">${dots}</div>
+  <p class="sub" style="margin-top:6px">不斷了也沒關係，這裡只記「有學的天數」，不算連續。</p>
+  <h3>「穩了」的數量（已連續答對、間隔拉到 7 天以上）</h3>
+  ${meter('平假名', c(sel('h','basic'),3), 46)}
+  ${meter('片假名', c(sel('k','basic'),3), 46)}
+  ${meter('濁音・半濁音', c(KANA.filter(k => k.gp === 'dk'),3), 46)}
+  ${meter('旅遊句子', c(PH,3), PH.length)}
+  <h3>資料保存</h3>
+  <p class="sub">進度存在這個瀏覽器裡。換手機或換瀏覽器前先複製進度碼，再到新的地方貼上。若發音沒有聲音，是你的裝置沒有日文語音，可到系統設定新增。</p>
+  <div class="two"><button class="btn alt" style="margin:8px 0 0" onclick="A.exportCode()">複製進度碼</button><button class="btn alt" style="margin:8px 0 0" onclick="A.importCode()">貼上進度碼</button></div>
+  <button class="btn alt" style="color:var(--bad)" onclick="A.reset()">清除所有進度</button>`;
+}
+
+function qLabel(it){
+  if(it.t === 'k'){ const k = KBY[it.id]; return [`<span class="jp" lang="ja" style="font-size:22px">${k.ch}</span>`, k.ro]; }
+  if(it.t === 'p'){ const p = PBY[it.id]; return [`<span class="jp" lang="ja">${esc(p.jp)}</span>`, esc(p.zh)]; }
+  const g = GBY[it.id], q = GR[g.li].qs[g.qi]; return [esc(q.q), esc(q.c[q.a])];
+}
+function vDone(){
+  const acc = sess.total ? sess.ok / sess.total : 0;
+  const msg = acc >= .8 ? '穩。這幾張的複習間隔會拉長。' : acc >= .5 ? '還可以。答錯的會在之後自動回來，不用今晚補。' : '今天比較吃力。忘掉的內容要重新建立連結，這是正常的。明天用「ちょっとだけ」也算數。';
+  const seen = new Set(), wr = sess.wrong.filter(w => !seen.has(w.id) && seen.add(w.id));
+  return `
+  <h2>今天到這裡</h2>
+  <div class="stats" style="grid-template-columns:1fr 1fr">
+    <div class="stat"><b>${sess.ok} / ${sess.total}</b><span>一次答對</span></div>
+    <div class="stat"><b>${S.days.length}</b><span>累計學習天數</span></div>
+  </div>
+  <div class="note">${msg}</div>
+  ${wr.length ? `<h3>需要再看的</h3><table><tr><th>題目</th><th>答案</th></tr>${wr.map(w => { const [a,b] = qLabel(w); return `<tr><td>${a}</td><td>${b}</td></tr>`; }).join('')}</table>` : ''}
+  <button class="btn" onclick="A.again()">再來一輪</button>
+  <button class="btn alt" onclick="A.go('home')">回首頁</button>`;
+}
+
+function vRun(){
+  if(sess.i >= sess.queue.length) { finish(); return ''; }
+  const it = sess.queue[sess.i], n = sess.queue.length;
+  const head = `<div class="top"><span>${sess.i + 1} / ${n}</span><button onclick="A.quit()" style="color:var(--ink2)">先到這裡</button></div><div class="bar"><i style="width:${Math.round(sess.i/n*100)}%"></i></div>`;
+  const last = sess.i === n - 1;
+  const nextBtn = `<button class="btn" onclick="A.next()">${last ? '完成' : '下一題'}</button>`;
+
+  if(it.t === 'k'){
+    const k = KBY[it.id];
+    if(it.rev === undefined) it.rev = Math.random() < .3;
+    if(!it.opts){
+      const others = shuf(KANA.filter(x => x.sc === k.sc && x.gp === k.gp && x.id !== k.id && x.ro !== k.ro));
+      const pick = []; others.forEach(o => { if(pick.length < 3 && !pick.some(p => p.ro === o.ro)) pick.push(o); });
+      it.opts = shuf([k, ...pick]);
+    }
+    const done = it.done !== undefined;
+    const q = it.rev ? `<div class="q ro">${k.ro}</div>` : `<div class="q kana" lang="ja">${k.ch}</div>`;
+    return head + `<p class="tag">${k.sc === 'h' ? '平假名' : '片假名'}${it.again ? '（再試一次）' : ''}</p>${q}
+      <div class="opts">${it.opts.map((o,i) => {
+        let cls = it.rev ? 'opt kanaopt' : 'opt';
+        if(done){ if(o.id === it.id) cls += ' good'; else if(i === it.done) cls += ' bad'; }
+        return `<button class="${cls}" ${done ? 'disabled' : ''} onclick="A.ans(${i})">${it.rev ? `<span lang="ja">${o.ch}</span>` : o.ro}</button>`;
+      }).join('')}</div>
+      ${done ? `<div class="fb">${it.opts[it.done].id === it.id ? '答對了。' : '答案是'} <b lang="ja">${k.ch}</b> = ${k.ro}</div>${nextBtn}` : ''}`;
+  }
+
+  if(it.t === 'p'){
+    const p = PBY[it.id];
+    return head + `<p class="tag">${p.s}${it.again ? '（再試一次）' : ''}　先想想意思</p>
+      <div class="q ph" lang="ja">${esc(p.jp)}</div>
+      ${it.flipped ? `<div class="rev">${p.rd ? `<div class="rd" lang="ja">${esc(p.rd)}</div>` : ''}<div class="ro">${esc(p.ro)}</div><div class="zh">${esc(p.zh)}</div>
+        <button class="ghost" onclick="A.sayP('${p.id}')">再聽一次</button></div>
+        <div class="two"><button class="btn alt" style="margin:0" onclick="A.rate(false)">還不熟</button><button class="btn" style="margin:0" onclick="A.rate(true)">想起來了</button></div>`
+      : `<button class="btn" onclick="A.flip()">看答案</button>`}`;
+  }
+
+  const g = GBY[it.id], qd = GR[g.li].qs[g.qi];
+  if(!it.order) it.order = shuf(qd.c.map((_, i) => i));
+  const done = it.done !== undefined;
+  return head + `<p class="tag" lang="ja">${esc(GR[g.li].t)}${it.again ? '（再試一次）' : ''}</p>
+    <div class="q" style="font-size:22px;margin:18px 0 20px;line-height:1.55" lang="ja">${esc(qd.q)}</div>
+    <div class="opts one">${it.order.map(i => {
+      let cls = 'opt';
+      if(done){ if(i === qd.a) cls += ' good'; else if(i === it.done) cls += ' bad'; }
+      return `<button class="${cls}" ${done ? 'disabled' : ''} onclick="A.ans(${i})" lang="ja">${esc(qd.c[i])}</button>`;
+    }).join('')}</div>
+    ${done ? `<div class="fb">${it.done === qd.a ? '答對了。' : '正確答案是：' + esc(qd.c[qd.a]) + '。'} ${esc(qd.e)}</div>${nextBtn}` : ''}`;
+}
+
+function draw(){
+  const v = document.getElementById('view');
+  v.innerHTML = view === 'home' ? vHome() : view === 'kana' ? vKana() : view === 'phrase' ? vPhrase() : view === 'gram' ? vGram() : view === 'prog' ? vProg() : view === 'done' ? vDone() : vRun();
+  if(view === 'done' || view === 'run') { /* keep nav, mark none */ }
+  document.getElementById('nav').innerHTML = NAV.map(([k, n]) => `<button ${view === k ? 'aria-current="page"' : ''} onclick="A.go('${k}')">${n}</button>`).join('');
+  document.getElementById('cnt').textContent = S.days.length ? `已學 ${S.days.length} 天` : '';
+}
+draw();
+</script>
+</body>
+</html>
