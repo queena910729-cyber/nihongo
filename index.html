@@ -267,7 +267,29 @@ const gScore = id => { const g = S.g[id]; return g ? g.ok - g.ng : 0; };
 const pickG = (n, pool) => shuf(pool || GQ).sort((a,b) => gScore(a.id) - gScore(b.id)).slice(0, n);
 
 /* ---------- speech ---------- */
-function say(t){ try{ if(!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang='ja-JP'; u.rate=.85; speechSynthesis.speak(u); }catch(e){} }
+let jaVoice = null;
+function loadVoice(){
+  try{
+    const vs = speechSynthesis.getVoices();
+    jaVoice = vs.find(v => v.lang.replace('_','-').toLowerCase() === 'ja-jp') || vs.find(v => v.lang.toLowerCase().startsWith('ja')) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){ loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
+function say(t){
+  try{
+    if(!('speechSynthesis' in window)){ toast('這個瀏覽器不支援發音'); return; }
+    loadVoice();
+    const speak = () => {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = 'ja-JP'; u.rate = .85; u.volume = 1;
+      if(jaVoice) u.voice = jaVoice;
+      speechSynthesis.resume();
+      speechSynthesis.speak(u);
+    };
+    if(speechSynthesis.speaking || speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(speak, 120); }
+    else speak();
+  }catch(e){ toast('發音失敗'); }
+}
 function toast(m){ const d = document.createElement('div'); d.className='toast'; d.textContent=m; document.body.appendChild(d); setTimeout(() => d.remove(), 1700); }
 
 /* ---------- state ---------- */
