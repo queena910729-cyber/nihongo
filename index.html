@@ -131,6 +131,16 @@ nav button{flex:1;max-width:110px;padding:9px 0;border-radius:12px;font-size:14.
 nav button[aria-current=page]{background:var(--ink);color:var(--paper);font-weight:700}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:999px;font-size:14px;z-index:9}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+ruby{ruby-position:over}
+rt{font-size:.46em;font-weight:400;color:var(--ink2);font-family:var(--sans);letter-spacing:0}
+.hero rt,.opt.good rt,.opt.bad rt{color:inherit;opacity:.78}
+.nofuri rt{display:none}
+.q.ph{line-height:2}
+.ex .j{line-height:2}
+.sets{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin-top:18px;font-size:14.5px}
+.sets .seg{margin:0}
+.exrow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.mini{flex:none;padding:4px 14px;border-radius:999px;background:var(--surface2);font-size:13px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -183,8 +193,8 @@ const PH_RAW = [
 ['交通','ここで降ります','ここで おります','koko de orimasu','我在這裡下車'],
 ['交通','空港までお願いします','くうこうまで おねがいします','kuukou made onegai shimasu','請載我到機場'],
 ['餐廳','二人です','ふたりです','futari desu','兩位'],
-['餐廳','メニューをください','','menyuu o kudasai','請給我菜單'],
-['餐廳','これをください','','kore o kudasai','請給我這個'],
+['餐廳','メニューをください','メニューを ください','menyuu o kudasai','請給我菜單'],
+['餐廳','これをください','これを ください','kore o kudasai','請給我這個'],
 ['餐廳','お水をください','おみずを ください','omizu o kudasai','請給我水'],
 ['餐廳','おすすめは何ですか','おすすめは なんですか','osusume wa nan desu ka','有推薦什麼嗎？'],
 ['餐廳','お会計をお願いします','おかいけいを おねがいします','okaikei o onegai shimasu','請結帳'],
@@ -199,7 +209,7 @@ const PH_RAW = [
 ['住宿','荷物を預かってもらえますか','にもつを あずかって もらえますか','nimotsu o azukatte moraemasu ka','可以幫我寄放行李嗎？'],
 ['住宿','Wi-Fiのパスワードは何ですか','ワイファイの パスワードは なんですか','waifai no pasuwaado wa nan desu ka','Wi-Fi 密碼是什麼？'],
 ['住宿','朝ごはんは何時からですか','あさごはんは なんじからですか','asagohan wa nanji kara desu ka','早餐幾點開始？'],
-['求助','トイレはどこですか','','toire wa doko desu ka','廁所在哪裡？'],
+['求助','トイレはどこですか','トイレは どこですか','toire wa doko desu ka','廁所在哪裡？'],
 ['求助','助けてください','たすけてください','tasukete kudasai','請幫幫我'],
 ['求助','道に迷いました','みちに まよいました','michi ni mayoimashita','我迷路了'],
 ['求助','財布をなくしました','さいふを なくしました','saifu o nakushimashita','我的錢包不見了'],
@@ -212,29 +222,29 @@ const SCENES = ['基本','交通','餐廳','購物','住宿','求助'];
 /* ---------- data: grammar ---------- */
 const GR = [
 {t:'AはBです', note:'「A は B です」＝ A 是 B。這裡的「は」念 wa。否定用「ではありません」。',
- ex:[['これは水です。','這是水。'],['私は台湾人です。','我是台灣人。'],['これはペンではありません。','這不是筆。']],
+ ex:[['これは水です。','這是水。','これは みずです。'],['私は台湾人です。','我是台灣人。','わたしは たいわんじんです。'],['これはペンではありません。','這不是筆。','これは ペンでは ありません。']],
  qs:[{q:'私は台湾人＿＿。（我是台灣人）',c:['です','ます','あります'],a:0,e:'名詞結尾用「です」；「ます」接在動詞後面。'},
      {q:'「これはペンではありません」是什麼意思？',c:['這是筆','這不是筆','這裡有筆'],a:1,e:'「ではありません」＝「不是」。'}]},
 {t:'これ・それ・あれ', note:'これ＝靠近我的這個；それ＝靠近對方的那個；あれ＝離雙方都遠的那個。買東西指東西時最常用。',
- ex:[['これはいくらですか。','這個多少錢？'],['それをください。','請給我那個（靠近對方的）。'],['あれは何ですか。','那個（遠處的）是什麼？']],
+ ex:[['これはいくらですか。','這個多少錢？','これは いくらですか。'],['それをください。','請給我那個（靠近對方的）。','それを ください。'],['あれは何ですか。','那個（遠處的）是什麼？','あれは なんですか。']],
  qs:[{q:'指著自己手上的東西問價錢：＿＿はいくらですか。',c:['これ','それ','あれ'],a:0,e:'靠近自己 → これ。'},
      {q:'指著對面店員手上的東西：＿＿をください。',c:['これ','それ','あれ'],a:1,e:'靠近對方 → それ。'}]},
 {t:'〜はどこですか', note:'問地點的萬用句型。把想找的東西放前面就好。',
- ex:[['トイレはどこですか。','廁所在哪裡？'],['駅はどこですか。','車站在哪裡？'],['出口はどこですか。','出口在哪裡？']],
- qs:[{q:'「廁所在哪裡？」',c:['トイレはどこですか','トイレはいくらですか','トイレは何時ですか'],a:0,e:'どこ＝哪裡；いくら＝多少錢；何時＝幾點。'},
+ ex:[['トイレはどこですか。','廁所在哪裡？','トイレは どこですか。'],['駅はどこですか。','車站在哪裡？','えきは どこですか。'],['出口はどこですか。','出口在哪裡？','でぐちは どこですか。']],
+ qs:[{q:'「廁所在哪裡？」',c:['トイレはどこですか','トイレはいくらですか','トイレは何時ですか'],a:0,e:'どこ＝哪裡；いくら＝多少錢；なんじ（何時）＝幾點。'},
      {q:'駅＿＿どこですか。',c:['は','を','に'],a:0,e:'主題用「は」（念 wa）。'}]},
-{t:'〜をください', note:'點餐、買東西最好用。「これをください」＝請給我這個。想更客氣可以說「〜をお願いします」。',
- ex:[['コーヒーをください。','請給我咖啡。'],['お会計をお願いします。','請結帳。'],['袋をください。','請給我袋子。']],
+{t:'〜をください', note:'點餐、買東西最好用。「これをください」＝請給我這個。想更客氣可以說「〜をおねがいします」。',
+ ex:[['コーヒーをください。','請給我咖啡。','コーヒーを ください。'],['お会計をお願いします。','請結帳。','おかいけいを おねがいします。'],['袋をください。','請給我袋子。','ふくろを ください。']],
  qs:[{q:'コーヒー＿＿ください。',c:['を','が','で'],a:0,e:'「を」標示「要的東西」。口語常省略，但先學完整版。'},
-     {q:'結帳時：お会計を＿＿。',c:['お願いします','ありません','行きます'],a:0,e:'「お願いします」＝麻煩你了，請求時通用。'}]},
-{t:'〜ます・〜ません', note:'動詞的禮貌形。ます＝肯定，ません＝否定，ました＝過去。例：行きます／行きません／行きました。',
- ex:[['行きます。','我去。'],['行きません。','我不去。'],['食べました。','我吃了。']],
+     {q:'結帳時：お会計を＿＿。',c:['お願いします','ありません','行きます'],a:0,e:'「おねがいします」＝麻煩你了，請求時通用。'}]},
+{t:'〜ます・〜ません', note:'動詞的禮貌形。ます＝肯定，ません＝否定，ました＝過去。例：いきます（去）／いきません／いきました。',
+ ex:[['行きます。','我去。','いきます。'],['行きません。','我不去。','いきません。'],['食べました。','我吃了。','たべました。']],
  qs:[{q:'「行きます」的否定是？',c:['行きません','行きました','行きますか'],a:0,e:'ます → ません。'},
      {q:'問現在有沒有到：この電車は新宿に＿＿か。（現在式、肯定）',c:['行きます','行きました','行きません'],a:0,e:'禮貌形現在式 ＋ か ＝ 疑問句。'}]},
-{t:'〜てもいいですか', note:'「〜てもいいですか」＝可以…嗎（徵求許可）。「〜えますか」類的可能形＝能不能…。',
- ex:[['写真を撮ってもいいですか。','可以拍照嗎？'],['試着してもいいですか。','可以試穿嗎？'],['カードは使えますか。','可以刷卡嗎？']],
+{t:'〜てもいいですか', note:'「〜てもいいですか」＝可以…嗎（徵求許可）。可能形（例如つかえます）＝能不能…。',
+ ex:[['写真を撮ってもいいですか。','可以拍照嗎？','しゃしんを とっても いいですか。'],['試着してもいいですか。','可以試穿嗎？','しちゃくしても いいですか。'],['カードは使えますか。','可以刷卡嗎？','カードは つかえますか。']],
  qs:[{q:'「可以拍照嗎？」',c:['写真を撮ってもいいですか','写真を撮りますか','写真を撮りません'],a:0,e:'〜てもいいですか＝徵求許可。'},
-     {q:'「可以刷卡嗎？」',c:['カードは使えますか','カードは使いますか','カードは使いません'],a:0,e:'使えます＝可以使用（可能形）。'}]}
+     {q:'「可以刷卡嗎？」',c:['カードは使えますか','カードは使いますか','カードは使いません'],a:0,e:'つかえます（使えます）＝可以使用（可能形）。'}]}
 ];
 const GQ = []; GR.forEach((l,li) => l.qs.forEach((q,qi) => GQ.push({id:`g:${li}-${qi}`, li, qi})));
 const GBY = {}; GQ.forEach(g => GBY[g.id] = g);
@@ -267,6 +277,12 @@ const gScore = id => { const g = S.g[id]; return g ? g.ok - g.ng : 0; };
 const pickG = (n, pool) => shuf(pool || GQ).sort((a,b) => gScore(a.id) - gScore(b.id)).slice(0, n);
 
 /* ---------- speech ---------- */
+const RATE = () => S.rate || .55;
+const spText = p => (p.rd || p.jp).replace(/は(?=\s|$)/g,'わ').replace(/へ(?=\s|$)/g,'え').replace(/を/g,'お');
+const FURI = [['台湾人','たいわんじん'],['何時','なんじ'],['一度','いちど'],['新宿','しんじゅく'],['電車','でんしゃ'],['切符','きっぷ'],['空港','くうこう'],['二人','ふたり'],['会計','かいけい'],['免税','めんぜい'],['荷物','にもつ'],['財布','さいふ'],['病院','びょういん'],['英語','えいご'],['写真','しゃしん'],['試着','しちゃく'],['出口','でぐち'],['水','みず'],['私','わたし'],['何','なん'],['駅','えき'],['願','ねが'],['行','い'],['食','た'],['撮','と'],['使','つか'],['買','か'],['降','お'],['少','すこ'],['安','やす'],['預','あず'],['朝','あさ'],['助','たす'],['道','みち'],['迷','まよ'],['話','はな'],['袋','ふくろ']];
+const FMAP = {}; FURI.forEach(([w,r]) => FMAP[w] = r);
+const FRX = new RegExp(FURI.map(x => x[0]).sort((a,b) => b.length - a.length).join('|'), 'g');
+const furi = s => esc(s).replace(FRX, m => `<ruby>${m}<rt>${FMAP[m]}</rt></ruby>`);
 let jaVoice = null;
 function loadVoice(){
   try{
@@ -281,7 +297,7 @@ function say(t){
     loadVoice();
     const speak = () => {
       const u = new SpeechSynthesisUtterance(t);
-      u.lang = 'ja-JP'; u.rate = .85; u.volume = 1;
+      u.lang = 'ja-JP'; u.rate = RATE(); u.volume = 1;
       if(jaVoice) u.voice = jaVoice;
       speechSynthesis.resume();
       speechSynthesis.speak(u);
@@ -330,14 +346,17 @@ const A = {
     it.done = i;
     let ok;
     if(it.t === 'k'){ ok = it.opts[i].id === it.id; say(KBY[it.id].ch); }
-    else { ok = it.opts[i] === GR[GBY[it.id].li].qs[GBY[it.id].qi].a; }
+    else { ok = i === GR[GBY[it.id].li].qs[GBY[it.id].qi].a; }
     record(it, ok); draw();
   },
-  flip(){ const it = sess.queue[sess.i]; it.flipped = true; draw(); const p = PBY[it.id]; say(p.rd || p.jp); },
+  flip(){ const it = sess.queue[sess.i]; it.flipped = true; draw(); const p = PBY[it.id]; say(spText(p)); },
   rate(ok){ const it = sess.queue[sess.i]; record(it, ok); A.next(); },
-  next(){ sess.i++; draw(); window.scrollTo(0,0); },
+  next(){ sess.i++; if(sess.i >= sess.queue.length) finish(); else { draw(); window.scrollTo(0,0); } },
   quit(){ sess.total > 0 ? finish() : A.go('home'); },
-  sayP(id){ const p = PBY[id]; say(p.rd || p.jp); },
+  sayP(id){ say(spText(PBY[id])); },
+  sayEx(li, j){ const e = GR[li].ex[j]; say(spText({rd:e[2], jp:e[0]})); },
+  setRate(r){ S.rate = r; save(); draw(); say(spText({rd:'これは ゆっくり です'})); },
+  furi(){ S.furi = (S.furi === false); save(); draw(); },
   sayK(id){ say(KBY[id].ch); },
   tab(t){ kanaTab = t; draw(); },
   roma(){ S.roma = !S.roma; save(); draw(); },
@@ -369,11 +388,17 @@ function vHome(){
   return `
   <section class="hero">
     <p class="lab">今日のひとこと</p>
-    <p class="big" lang="ja">${esc(p.jp)}</p>
+    <p class="big" lang="ja">${furi(p.jp)}</p>
     ${p.rd ? `<p class="rd" lang="ja">${esc(p.rd)}</p>` : ''}
     <p class="zh">${esc(p.zh)}</p>
     <button class="ghost" onclick="A.sayP('${p.id}')">聽發音</button>
   </section>
+  <div class="sets">
+    <span>語速</span>
+    <div class="seg" role="group">${[['很慢',.4],['慢',.55],['正常',.8]].map(([n,r]) => `<button aria-pressed="${RATE() === r}" onclick="A.setRate(${r})">${n}</button>`).join('')}</div>
+    <span>讀音</span>
+    <div class="seg" role="group"><button aria-pressed="${S.furi !== false}" onclick="A.furi()">${S.furi !== false ? '標在漢字上（點一下關閉）' : '已隱藏（點一下開啟）'}</button></div>
+  </div>
   <h2>今天的狀態</h2>
   <p class="sub">不固定時間，看心情選。三種都算「今天有學」。</p>
   <div class="modes">
@@ -418,7 +443,7 @@ function vPhrase(){
     const l = PH.filter(p => p.s === s);
     return `<h3>${s}</h3>` + l.map(p => {
       const b = boxOf(p.id), d = b < 0 ? '' : b === 0 ? 'd0' : b < 3 ? 'd1' : 'd2';
-      return `<details><summary><span><span class="dot ${d}"></span><span class="l" lang="ja">${esc(p.jp)}</span></span></summary>
+      return `<details><summary><span><span class="dot ${d}"></span><span class="l" lang="ja">${furi(p.jp)}</span></span></summary>
         <div class="inner">${p.rd ? `<div class="rd" lang="ja">${esc(p.rd)}</div>` : ''}<div class="sub">${esc(p.ro)}</div><div style="margin-top:6px"><b>${esc(p.zh)}</b></div>
         <button class="btn alt sm" onclick="A.sayP('${p.id}')">聽發音</button></div></details>`;
     }).join('') + `<button class="btn alt sm" onclick="A.startScene('${s}')">練習「${s}」</button>`;
@@ -429,7 +454,7 @@ function vGram(){
   return `<h2>文法</h2><p class="sub">只收旅遊用得到的 6 個句型，每個都能直接拿去用。</p>` + GR.map((l,i) => `
     <details><summary><span class="l" lang="ja">${esc(l.t)}</span></summary><div class="inner">
       <p>${esc(l.note)}</p>
-      ${l.ex.map(e => `<div class="ex"><div class="j" lang="ja">${esc(e[0])}</div><div class="z">${esc(e[1])}</div></div>`).join('')}
+      ${l.ex.map((e,j) => `<div class="ex"><div class="exrow"><div class="j" lang="ja">${furi(e[0])}</div><button class="mini" onclick="A.sayEx(${i},${j})">聽</button></div><div class="z">${esc(e[1])}</div></div>`).join('')}
       <button class="btn sm" onclick="A.startLesson(${i})">練這一課</button>
     </div></details>`).join('');
 }
@@ -466,8 +491,8 @@ function vProg(){
 
 function qLabel(it){
   if(it.t === 'k'){ const k = KBY[it.id]; return [`<span class="jp" lang="ja" style="font-size:22px">${k.ch}</span>`, k.ro]; }
-  if(it.t === 'p'){ const p = PBY[it.id]; return [`<span class="jp" lang="ja">${esc(p.jp)}</span>`, esc(p.zh)]; }
-  const g = GBY[it.id], q = GR[g.li].qs[g.qi]; return [esc(q.q), esc(q.c[q.a])];
+  if(it.t === 'p'){ const p = PBY[it.id]; return [`<span class="jp" lang="ja">${furi(p.jp)}</span>`, esc(p.zh)]; }
+  const g = GBY[it.id], q = GR[g.li].qs[g.qi]; return [furi(q.q), furi(q.c[q.a])];
 }
 function vDone(){
   const acc = sess.total ? sess.ok / sess.total : 0;
@@ -486,7 +511,7 @@ function vDone(){
 }
 
 function vRun(){
-  if(sess.i >= sess.queue.length) { finish(); return ''; }
+  if(sess.i >= sess.queue.length){ view = 'done'; return vDone(); }
   const it = sess.queue[sess.i], n = sess.queue.length;
   const head = `<div class="top"><span>${sess.i + 1} / ${n}</span><button onclick="A.quit()" style="color:var(--ink2)">先到這裡</button></div><div class="bar"><i style="width:${Math.round(sess.i/n*100)}%"></i></div>`;
   const last = sess.i === n - 1;
@@ -514,7 +539,7 @@ function vRun(){
   if(it.t === 'p'){
     const p = PBY[it.id];
     return head + `<p class="tag">${p.s}${it.again ? '（再試一次）' : ''}　先想想意思</p>
-      <div class="q ph" lang="ja">${esc(p.jp)}</div>
+      <div class="q ph" lang="ja">${furi(p.jp)}</div>
       ${it.flipped ? `<div class="rev">${p.rd ? `<div class="rd" lang="ja">${esc(p.rd)}</div>` : ''}<div class="ro">${esc(p.ro)}</div><div class="zh">${esc(p.zh)}</div>
         <button class="ghost" onclick="A.sayP('${p.id}')">再聽一次</button></div>
         <div class="two"><button class="btn alt" style="margin:0" onclick="A.rate(false)">還不熟</button><button class="btn" style="margin:0" onclick="A.rate(true)">想起來了</button></div>`
@@ -525,17 +550,18 @@ function vRun(){
   if(!it.order) it.order = shuf(qd.c.map((_, i) => i));
   const done = it.done !== undefined;
   return head + `<p class="tag" lang="ja">${esc(GR[g.li].t)}${it.again ? '（再試一次）' : ''}</p>
-    <div class="q" style="font-size:22px;margin:18px 0 20px;line-height:1.55" lang="ja">${esc(qd.q)}</div>
+    <div class="q" style="font-size:22px;margin:18px 0 20px;line-height:2" lang="ja">${furi(qd.q)}</div>
     <div class="opts one">${it.order.map(i => {
       let cls = 'opt';
       if(done){ if(i === qd.a) cls += ' good'; else if(i === it.done) cls += ' bad'; }
-      return `<button class="${cls}" ${done ? 'disabled' : ''} onclick="A.ans(${i})" lang="ja">${esc(qd.c[i])}</button>`;
+      return `<button class="${cls}" ${done ? 'disabled' : ''} onclick="A.ans(${i})" lang="ja">${furi(qd.c[i])}</button>`;
     }).join('')}</div>
     ${done ? `<div class="fb">${it.done === qd.a ? '答對了。' : '正確答案是：' + esc(qd.c[qd.a]) + '。'} ${esc(qd.e)}</div>${nextBtn}` : ''}`;
 }
 
 function draw(){
   const v = document.getElementById('view');
+  document.body.classList.toggle('nofuri', S.furi === false);
   v.innerHTML = view === 'home' ? vHome() : view === 'kana' ? vKana() : view === 'phrase' ? vPhrase() : view === 'gram' ? vGram() : view === 'prog' ? vProg() : view === 'done' ? vDone() : vRun();
   if(view === 'done' || view === 'run') { /* keep nav, mark none */ }
   document.getElementById('nav').innerHTML = NAV.map(([k, n]) => `<button ${view === k ? 'aria-current="page"' : ''} onclick="A.go('${k}')">${n}</button>`).join('');
